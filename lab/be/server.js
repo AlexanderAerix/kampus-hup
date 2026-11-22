@@ -1,0 +1,26 @@
+const express = require('express')
+const mongoose = require('mongoose');
+const Mahasiswa = require("./src/models/mahasiswa_model.js");
+const mahasiswaRoute = require("./src/routes/mahasiswa.route.js");
+const app = express()
+
+//middleware 
+app.use(express.json())// agar dapat mendeteksi json di bruno
+app.use(express.urlencoded({extended: true}))// agar dapat mendeteksi data dari form
+
+//routes
+app.use ("/api/Mahasiswas", mahasiswaRoute);
+
+//get atau mengambik data dari database
+
+app.listen(3000,()=>{
+console.log ("server ini  running");
+});
+
+mongoose.connect("mongodb+srv://usertrake_db_user:o6Z2Zy3iHpjPfLMo@backenddb.quwkpru.mongodb.net/Node-API")
+.then(()=> {
+    console.log("MongoDB connected successfully");
+})
+.catch(()=> {
+    console.log("MongoDB connection failed");
+})
