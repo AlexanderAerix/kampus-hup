@@ -1,4 +1,6 @@
-const Mahasiswa = require("../models/mahasiswa_model.js");
+const { Mahasiswa } = require("../models/mahasiswa_model");
+
+
 
 const getMahasiswa = async (req, res) => {
     try {
@@ -13,7 +15,7 @@ const getMahasiswa = async (req, res) => {
 const getMahasiswas = async (req, res) => {
     try {
         const { id } = req.params;
-        const MahasiswaById = await Mahasiswa.findById(id);
+        const MahasiswaById = await Mahasiswa.findById((id));
         res.status(200).json(MahasiswaById);
 
     } catch (error) {
@@ -70,10 +72,13 @@ const deleteMahasiswa = async (req, res) => {
     }
 }
 
+
 module.exports = {
     getMahasiswa,
     getMahasiswas,
     createMahasiswa,
     updateMahasiswa,
     deleteMahasiswa
+
+
 }

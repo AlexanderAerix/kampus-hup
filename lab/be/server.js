@@ -3,10 +3,12 @@ const mongoose = require('mongoose');
 const Mahasiswa = require("./src/models/mahasiswa_model.js");
 const mahasiswaRoute = require("./src/routes/mahasiswa.route.js");
 const app = express()
-
+// const authRoute = require("./src/routes/auth.route.js");
+require("dotenv").config();
 //middleware 
 app.use(express.json())// agar dapat mendeteksi json di bruno
 app.use(express.urlencoded({extended: true}))// agar dapat mendeteksi data dari form
+// app.use("/api/auth", authRoute);
 
 //routes
 app.use ("/api/Mahasiswas", mahasiswaRoute);

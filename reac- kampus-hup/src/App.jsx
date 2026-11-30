@@ -2,6 +2,7 @@ import { Link, Route, Routes } from "react-router-dom";
 import Beranda from "./beranda.jsx";
 import Berita from "./berita.jsx";
 import Tentang from "./tentang.jsx";
+import authentication from "./authentication.jsx";
 import "./style.css";
 
 export default function App() {
