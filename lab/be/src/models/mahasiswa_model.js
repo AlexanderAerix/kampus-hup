@@ -6,15 +6,31 @@ const MahasiswaSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  semester: {
-    type: Number,
-    required: false,
+  email: {
+    type: String,
+    required: true,
+    unique: true
   },
   NIM: {
     type: Number,
     required: true,
     unique: true,
-
+    
+  },
+  password:{
+    type: String,
+    required: true, 
+  },
+  matkul: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Matkul",
+      required: true,
+    }
+  ],
+  semester: {
+    type: Number,
+    required: false,
   },
   status: {
     type: String,
@@ -25,11 +41,6 @@ const MahasiswaSchema = new mongoose.Schema({
     type: Number,
     required: false,
     default: 0.0,
-  },
-  password:{
-    type: String,
-    required: true, 
-
   }
 },
   {

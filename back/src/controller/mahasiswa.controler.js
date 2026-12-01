@@ -1,6 +1,7 @@
-// Controller adalah tempat kita menuliskan logika untuk mengambil, menyimpan, dan mencari data.
+const { Mahasiswa } = require("../models/mahasiswa_model");
 
-const Mahasiswa = require("../models/mahasiswa_model.js");
+
+
 const getMahasiswa = async (req, res) => {
     try {
         const Mahasiswas = await Mahasiswa.find({});
@@ -14,19 +15,7 @@ const getMahasiswa = async (req, res) => {
 const getMahasiswas = async (req, res) => {
     try {
         const { id } = req.params;
-        const MahasiswaById = await Mahasiswa.findById(id);
-        res.status(200).json(MahasiswaById);
-
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: error.message });
-    }
-}
-
-const getSignup = async (req, res) => {
-    try {
-        const { NIM } = req.params;
-        const MahasiswaById = await Mahasiswa.findById(NIM);
+        const MahasiswaById = await Mahasiswa.findById((id));
         res.status(200).json(MahasiswaById);
 
     } catch (error) {
@@ -83,11 +72,13 @@ const deleteMahasiswa = async (req, res) => {
     }
 }
 
+
 module.exports = {
     getMahasiswa,
     getMahasiswas,
     createMahasiswa,
     updateMahasiswa,
-    deleteMahasiswa,
-    getSignup
+    deleteMahasiswa
+
+
 }

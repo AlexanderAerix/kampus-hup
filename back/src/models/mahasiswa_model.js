@@ -5,6 +5,10 @@ name: {
 type:String,
 required: true,
 },
+password: {
+  type: String,
+  required: true,
+},
 semester: {
   type:Number,
   required: true,
@@ -29,4 +33,4 @@ ipk:{
   timestamps: true,
 });
 const Mahasiswa = mongoose.model("Mahasiswa", MahasiswaSchema);
-module.exports = Mahasiswa ;
+module.exports = { Mahasiswa };

@@ -1,26 +1,39 @@
 const express = require('express')
 const mongoose = require('mongoose');
-const mahasiswa = require("./src/models/mahasiswa_model.js");
-const mahasiswaRoute = require("./src/route/mahasiswa.route.js");
+const cors = require('cors');
+const mahasiswaRoute = require("./src/routes/mahasiswa.route.js");
+const matkulRoute = require("./src/routes/matkul_route.js");
 const app = express()
-
+require("dotenv").config();
 //middleware 
+app.use(cors());
 app.use(express.json())// agar dapat mendeteksi json di bruno
 app.use(express.urlencoded({extended: true}))// agar dapat mendeteksi data dari form
 
+
 //routes
 app.use ("/api/Mahasiswas", mahasiswaRoute);
+app.use ("/api/Matkul", matkulRoute);
 
-//get atau mengambik data dari database
+const startServer = async () => {
+    try {
+        if (!process.env.MONGO_URI) {
+            throw new Error("MONGO_URI belum disetel");
+        }
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET belum disetel");
+        }
 
-app.listen(3000,()=>{
-console.log ("server ini  running");
-});
+        await mongoose.connect(process.env.MONGO_URI);
+        console.log("MongoDB connected successfully");
 
-mongoose.connect("mongodb+srv://usertrake_db_user:o6Z2Zy3iHpjPfLMo@backenddb.quwkpru.mongodb.net/Node-API")
-.then(()=> {
-    console.log("MongoDB connected successfully");
-})
-.catch(()=> {
-    console.log("MongoDB connection failed");
-})
+        app.listen(3000, () => {
+            console.log("server ini running");
+        });
+    } catch (error) {
+        console.error("Server gagal dijalankan:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
