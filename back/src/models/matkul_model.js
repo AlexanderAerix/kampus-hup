@@ -8,19 +8,27 @@ const MatkulSchema = new mongoose.Schema({
     },
     sks: {
         type: Number,
-        required: true,
-        default: 1,
-    },
-    
-    pertemuan: {
-        type: Number,
         required: false,
-        default: 0,
+        default: 1,
     },
     mahasiswaId: [
         {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Mahasiswa",
+            required: false,
+        }
+    ],
+    dosenId: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Dosen",
+            required: false,
+        }
+    ],
+    KRS_id: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "KRS",
             required: false,
         }
     ]

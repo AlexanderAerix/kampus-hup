@@ -1,4 +1,9 @@
 {
+  "scripts": {
+    "dev": "npm --prefix back run dev",
+    "dev:lab": "npm --prefix lab/be run dev",
+    "start": "npm --prefix back run start"
+  },
   "dependencies": {
     "react-router-dom": "^7.18.4"
   }

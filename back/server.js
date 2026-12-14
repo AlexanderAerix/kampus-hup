@@ -1,10 +1,17 @@
 const express = require('express')
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
+const { Mahasiswa } = require("./src/models/mahasiswa_model.js");
+const { Matkul } = require("./src/models/matkul_model.js");
 const mahasiswaRoute = require("./src/routes/mahasiswa.route.js");
 const matkulRoute = require("./src/routes/matkul_route.js");
+const adminRoute = require("./src/routes/admin.route.js");
+const KRSRoute = require("./src/routes/KRS.route.js");
+const DosenRoute = require("./src/routes/Dosen.route.js");
 const app = express()
-require("dotenv").config();
+// const authRoute = require("./src/routes/auth.route.js");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 //middleware 
 app.use(cors());
 app.use(express.json())// agar dapat mendeteksi json di bruno
@@ -14,26 +21,31 @@ app.use(express.urlencoded({extended: true}))// agar dapat mendeteksi data dari 
 //routes
 app.use ("/api/Mahasiswas", mahasiswaRoute);
 app.use ("/api/Matkul", matkulRoute);
+app.use ("/api/Admin", adminRoute);
+app.use ("/api/KRS", KRSRoute);
+app.use ("/api/Dosen", DosenRoute);
 
-const startServer = async () => {
-    try {
-        if (!process.env.MONGO_URI) {
-            throw new Error("MONGO_URI belum disetel");
+
+app.listen(3000,()=>{
+console.log ("server ini  running");
+});
+
+mongoose.connect("mongodb+srv://usertrake_db_user:o6Z2Zy3iHpjPfLMo@backenddb.quwkpru.mongodb.net/Node-API")
+.then(async()=> {
+    console.log("MongoDB connected successfully");
+
+    await Mahasiswa.updateMany({}, { $set: { matkul: [] } });
+    const matkuls = await Matkul.find({}).select("_id mahasiswaId");
+    for (const matkul of matkuls) {
+        if (matkul.mahasiswaId && matkul.mahasiswaId.length > 0) {
+            await Mahasiswa.updateMany(
+                { _id: { $in: matkul.mahasiswaId } },
+                { $addToSet: { matkul: matkul._id } }
+            );
         }
-        if (!process.env.JWT_SECRET) {
-            throw new Error("JWT_SECRET belum disetel");
-        }
-
-        await mongoose.connect(process.env.MONGO_URI);
-        console.log("MongoDB connected successfully");
-
-        app.listen(3000, () => {
-            console.log("server ini running");
-        });
-    } catch (error) {
-        console.error("Server gagal dijalankan:", error.message);
-        process.exit(1);
     }
-};
-
-startServer();
+    console.log("Relasi mahasiswa dan mata kuliah disinkronkan");
+})
+.catch(()=> {
+    console.log("MongoDB connection failed");
+})

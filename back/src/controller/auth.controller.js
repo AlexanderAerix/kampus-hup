@@ -1,50 +1,153 @@
-const { generateAccessToken} = (   require("../setup/jawat.js") );
+
+const { generateAccessToken } = require("../setup/jawat.js");
 const { Mahasiswa } = require("../models/mahasiswa_model.js");
+
+
+const register = async (req, res) => {
+  try {
+    const { password, username } = req.body;
+
+    if (
+      typeof username !== "string" ||
+      !username.trim() ||
+      typeof password !== "string" ||
+      !password
+    ) {
+      return res.status(400).json({
+        error: "Username dan password harus diisi!"
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        error: "Password minimal harus 6 karakter!"
+      });
+    }
+
+    // Cari data mahasiswa yang sudah terdaftar
+    const isAccountExist = await Mahasiswa.findOne({
+      username: username.trim(),
+    });
+
+    if (!isAccountExist) {
+      return res.status(404).json({
+        error: "Data mahasiswa tidak ditemukan!"
+      });
+    }
+
+    // Periksa apakah akun sudah aktif
+    if (isAccountExist.isActive) {
+      return res.status(400).json({
+        error: "Akun sudah terdaftar!"
+      });
+    }
+
+    // Aktifkan akun mahasiswa
+    const enabledAccount = await Mahasiswa.findByIdAndUpdate(
+      isAccountExist._id,
+      {
+        password,
+        isActive: true
+      },
+      { new: true }
+    );
+
+    if (!enabledAccount) {
+      return res.status(500).json({
+        error: "Akun tidak berhasil diaktifkan!"
+      });
+    }
+
+    return res.status(201).json({
+      message: "Registrasi berhasil! Silakan login."
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      error: error.message
+    });
+  }
+};
+
 
 
 const login = async (req, res) => {
   try {
-    const { name, password } = req.body;
+    const { username, password } = req.body;
 
-    if (!name || !password) {
+    if (
+      typeof username !== "string" ||
+      !username.trim() ||
+      typeof password !== "string" ||
+      !password
+    ) {
       return res.status(400).json({
-        error: "name or Password harus di isi!",
-        user: null,
+        error: "Username dan password harus diisi!"
       });
     }
-        const isValidMahasiswa = await Mahasiswa.findOne({ name, password });
 
-    let payload = null;
-    let userDoc = null;
+    const isValidMahasiswa = await Mahasiswa.findOne({
+      username: username.trim()
+    });
 
-    if (isValidMahasiswa) {
-      payload = {
-        userId: isValidMahasiswa._id,
-        name: isValidMahasiswa.name,
-        status: "mahasiswa",
-      };
-      userDoc = isValidMahasiswa;
-    }
-     if (!payload || !userDoc) {
+    if (!isValidMahasiswa || typeof isValidMahasiswa.password !== "string") {
       return res.status(401).json({
-        error: "name atau password salah, atau akun belum aktif!",
-        user: null,
+        error: "Username atau password salah."
       });
     }
+
+    if (password !== isValidMahasiswa.password) {
+      return res.status(401).json({
+        error: "Username atau password salah."
+      });
+    }
+
+    const payload = {
+      userId: isValidMahasiswa._id,
+      username: isValidMahasiswa.username,
+      status: "mahasiswa"
+    };
+
     const accessToken = generateAccessToken(payload);
 
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);   
-
- return res.json({
+    return res.status(200).json({
       message: `Berhasil login sebagai ${payload.status}!`,
-      user: payload,token: accessToken,})
+      user: payload,
+      token: accessToken
+    });
 
-} catch (error) {
+  } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Terjadi kesalahan server" });
+
+    return res.status(500).json({
+      error: "Terjadi kesalahan server."
+    });
   }
-}
-module.exports = {
-  login,
 };
 
+
+
+const logout = async (req, res) => {
+  try {
+    // Jika menggunakan access token yang dikirim
+    // melalui JSON, hapus token dari penyimpanan frontend.
+
+    return res.status(200).json({
+      message: "Logout berhasil!"
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      error: error.message
+    });
+  }
+};
+
+
+module.exports = {
+  login,
+  register,
+  logout
+};

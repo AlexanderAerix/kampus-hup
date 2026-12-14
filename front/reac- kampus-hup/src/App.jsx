@@ -2,7 +2,8 @@ import { Link, Route, Routes } from "react-router-dom";
 import Beranda from "./beranda.jsx";
 import Berita from "./berita.jsx";
 import Tentang from "./tentang.jsx";
-import login from "./pack/login.jsx";
+import Login from "./pack/login.jsx";
+import Register from "./pack/Register.jsx";
 import "./style.css";
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
         <Link className="nav1" to="/berita">Berita</Link>
         <Link className="nav1" to="/tentang">Tentang</Link>
         <Link className="nav1" to="/login">Login</Link>
+        <Link className="nav1" to="/register">Register</Link>
       </nav>
       </div>
      
@@ -28,7 +30,8 @@ export default function App() {
           <Route path="/" element={<Beranda />} />
           <Route path="/berita" element={<Berita />} />
           <Route path="/tentang" element={<Tentang />} />
-          <Route path="/login" element={<login />} />
+          <Route path="/login" element={<Login/>} />
+          <Route path="/register" element={<Register />} />
         </Routes>
       </main>
     </div>

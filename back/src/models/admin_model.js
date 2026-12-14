@@ -1,30 +1,26 @@
-// lab/be/src/models/Admin_model.js
 const mongoose = require("mongoose");
 
-const AdminSchema = new mongoose.Schema({
-  name: {
+const Admin_Schema = new mongoose.Schema({
+  username: {
     type: String,
     required: true,
   },
-  email: {
+
+  password: {
     type: String,
     required: true,
-    unique: true
   },
-  password:{
+  address: {
     type: String,
-    required: true, 
+    required: false,
   },
   status: {
     type: String,
-    required: true,
+    required: false,
     default: "Admin"
   }
-},
-  {
-    timestamps: true,
-  }
-);
+});
 
-const Admin = mongoose.model("Admin", AdminSchema);
-module.exports = {Admin};
+const Admin = mongoose.model("Admin", Admin_Schema);
+
+module.exports = { Admin };

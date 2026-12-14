@@ -17,28 +17,29 @@ function Login() {
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        name: username,
-                        password: password
+                        username: username.trim(),
+                        password
                     })
                 }
             );
 
-            const result = await response.json();
+            const result = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                throw new Error(result.message);
+                throw new Error(result.error || result.message || "Login gagal.");
             }
 
-            // Menyimpan JWT
+            if (!result.token) {
+                throw new Error("Respons login tidak berisi token.");
+            }
+
             localStorage.setItem("token", result.token);
-
-            alert("Login berhasil!");
-
-            console.log("Token:", result.token);
+            alert(result.message || "Login berhasil!");
 
         } catch (error) {
-            console.error("Login gagal:", error.message);
-            alert(error.message);
+            const message = error instanceof Error ? error.message : "Terjadi kesalahan saat login.";
+            console.error("Login gagal:", message);
+            alert(message);
         }
     };
 
