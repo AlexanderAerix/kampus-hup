@@ -4,6 +4,12 @@ export default function Berita() {
   return (
     <div id="beritaWrapper">
 
+
+      <div id = "create"> 
+      <button>Buat Berita Kampus HUP</button>
+      
+      </div>
+
       { berita.map((item) => (
         <article key={item.id}>
           <div id="beritaContent"> 

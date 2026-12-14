@@ -14,6 +14,11 @@ const Admin_Schema = new mongoose.Schema({
     type: String,
     required: false,
   },
+     isActive: {
+      type: Boolean,
+      required: false,
+      default: false
+    },
   status: {
     type: String,
     required: false,

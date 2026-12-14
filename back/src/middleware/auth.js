@@ -1,10 +1,12 @@
-const { verifyAccessToken } = require("../setup/jawat_Token");
+const jwt = require("jsonwebtoken");
 
-const authMiddleware = async (req, res, next) => {
+const authMiddleware = (req, res, next) => {
   try {
     const authHeader = req.headers["authorization"];
-    const token =
-      (authHeader && authHeader.split(" ")[1]) || req.cookies?.access_token;
+    const [scheme, bearerToken] = authHeader?.split(" ") || [];
+    const token = scheme === "Bearer"
+      ? bearerToken
+      : req.cookies?.access_token;
 
     if (!token) {
       return res.status(401).json({
@@ -13,10 +15,10 @@ const authMiddleware = async (req, res, next) => {
       });
     }
 
-    const decoded = verifyAccessToken(token);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded;
 
-    next();
+    return next();
   } catch (error) {
     console.error("Auth Middleware Error:", error.message);
     return res.status(401).json({
@@ -30,25 +32,24 @@ const authMiddleware = async (req, res, next) => {
 
 const authorizeRoles = (...allowedRoles) => {
   return (req, res, next) => {
-    if (!req.user || !req.user.role) {
+    const userRole = req.user?.status || req.user?.role;
+    if (!userRole) {
       return res.status(401).json({
         success: false,
         error: "Unauthorized",
-        message: "Autentikasi pengguna tidak valid!",
-        user: req.user,
+        message: "Autentikasi pengguna tidak valid!"
       });
     }
 
-    if (!allowedRoles.includes(req.user.role)) {
+    if (!allowedRoles.includes(userRole)) {
       return res.status(403).json({
         success: false,
         error: "Forbidden",
-        message: "Anda tidak memiliki hak akses untuk melakukan aksi ini!",
-        user: req.user,
+        message: "Anda tidak memiliki hak akses untuk melakukan aksi ini!"
       });
     }
 
-    next();
+    return next();
   };
 };
 

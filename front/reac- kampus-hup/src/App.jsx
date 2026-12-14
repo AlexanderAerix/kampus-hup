@@ -20,7 +20,7 @@ export default function App() {
         <Link className="nav1" to="/berita">Berita</Link>
         <Link className="nav1" to="/tentang">Tentang</Link>
         <Link className="nav1" to="/login">Login</Link>
-        <Link className="nav1" to="/register">Register</Link>
+        
       </nav>
       </div>
      

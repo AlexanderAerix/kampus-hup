@@ -1,7 +1,9 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Login() {
+    const navigate = useNavigate();
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
 
@@ -32,8 +34,12 @@ function Login() {
             if (!result.token) {
                 throw new Error("Respons login tidak berisi token.");
             }
+            if (!result.user || typeof result.user !== "object") {
+                throw new Error("Respons login tidak berisi data pengguna.");
+            }
 
             localStorage.setItem("token", result.token);
+            localStorage.setItem("user", JSON.stringify(result.user));
             alert(result.message || "Login berhasil!");
 
         } catch (error) {
@@ -61,8 +67,12 @@ function Login() {
 
             <button type="submit">
                 Login
+            </button><br></br>
+            <button type="button" onClick={() => navigate("/register")}>
+                Registrasi
             </button>
         </form>
+    
     );
 }
 

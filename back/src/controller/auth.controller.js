@@ -1,7 +1,25 @@
 
 const { generateAccessToken } = require("../setup/jawat.js");
 const { Mahasiswa } = require("../models/mahasiswa_model.js");
+const { Admin } = require("../models/admin_model.js");
 
+const findAccountByUsername = async (username) => {
+  const accounts = await Promise.all([
+    Mahasiswa.findOne({ username }),
+    Admin.findOne({ username })
+  ]);
+  const matches = accounts
+    .map((account, index) => ({
+      account,
+      Model: [Mahasiswa, Admin][index]
+    }))
+    .filter(({ account }) => account);
+
+  if (matches.length > 1) {
+    return { ambiguous: true };
+  }
+  return matches[0] || null;
+};
 
 const register = async (req, res) => {
   try {
@@ -24,32 +42,34 @@ const register = async (req, res) => {
       });
     }
 
-    // Cari data mahasiswa yang sudah terdaftar
-    const isAccountExist = await Mahasiswa.findOne({
-      username: username.trim(),
-    });
-
-    if (!isAccountExist) {
+    const accountMatch = await findAccountByUsername(username.trim());
+    if (accountMatch?.ambiguous) {
+      return res.status(409).json({
+        error: "Username digunakan oleh lebih dari satu akun."
+      });
+    }
+    if (!accountMatch) {
       return res.status(404).json({
-        error: "Data mahasiswa tidak ditemukan!"
+        error: "Data tidak ditemukan!"
       });
     }
 
+    const { account, Model } = accountMatch;
+
     // Periksa apakah akun sudah aktif
-    if (isAccountExist.isActive) {
+    if (account.isActive) {
       return res.status(400).json({
         error: "Akun sudah terdaftar!"
       });
     }
 
-    // Aktifkan akun mahasiswa
-    const enabledAccount = await Mahasiswa.findByIdAndUpdate(
-      isAccountExist._id,
+    const enabledAccount = await Model.findByIdAndUpdate(
+      account._id,
       {
         password,
         isActive: true
       },
-      { new: true }
+      { new: true, runValidators: true }
     );
 
     if (!enabledAccount) {
@@ -61,7 +81,6 @@ const register = async (req, res) => {
     return res.status(201).json({
       message: "Registrasi berhasil! Silakan login."
     });
-
   } catch (error) {
     console.error(error);
 
@@ -76,7 +95,6 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   try {
     const { username, password } = req.body;
-
     if (
       typeof username !== "string" ||
       !username.trim() ||
@@ -88,26 +106,34 @@ const login = async (req, res) => {
       });
     }
 
-    const isValidMahasiswa = await Mahasiswa.findOne({
-      username: username.trim()
-    });
+    const accountMatch = await findAccountByUsername(username.trim());
+    if (accountMatch?.ambiguous) {
+      return res.status(409).json({
+        error: "Username digunakan oleh lebih dari satu akun."
+      });
+    }
+    const isValid = accountMatch?.account;
 
-    if (!isValidMahasiswa || typeof isValidMahasiswa.password !== "string") {
+    if (
+      !isValid ||
+      !["Mahasiswa", "Admin"].includes(isValid.status) ||
+      typeof isValid.password !== "string"
+    ) {
       return res.status(401).json({
         error: "Username atau password salah."
       });
     }
 
-    if (password !== isValidMahasiswa.password) {
+    if (password !== isValid.password) {
       return res.status(401).json({
         error: "Username atau password salah."
       });
     }
 
     const payload = {
-      userId: isValidMahasiswa._id,
-      username: isValidMahasiswa.username,
-      status: "mahasiswa"
+      userId: isValid._id,
+      username: isValid.username,
+      status: isValid.status
     };
 
     const accessToken = generateAccessToken(payload);
