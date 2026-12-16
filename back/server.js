@@ -10,6 +10,8 @@ const adminRoute = require("./src/routes/admin.route.js");
 const KRSRoute = require("./src/routes/KRS.route.js");
 const DosenRoute = require("./src/routes/Dosen.route.js");
 const beritaRoute = require("./src/routes/berita.route.js");
+const forumRoute = require("./src/routes/forum.route.js");
+const komentarRoute = require("./src/routes/komentar.route.js");
 const app = express()
 // const authRoute = require("./src/routes/auth.route.js");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
@@ -26,6 +28,8 @@ app.use ("/api/Admin", adminRoute);
 app.use ("/api/KRS", KRSRoute);
 app.use ("/api/Dosen", DosenRoute);
 app.use ("/api/Berita", beritaRoute);
+app.use ("/api/Forum", forumRoute);
+app.use ("/api/Komentar", komentarRoute);
 
 
 app.listen(3000,()=>{

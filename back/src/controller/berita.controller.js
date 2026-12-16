@@ -5,6 +5,9 @@ const getBerita = async (req, res) => {
     try {
         const berita = await Berita.find({}).sort({ createdAt: -1 }).lean();
         return res.status(200).json(berita);
+
+
+
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: "Gagal mengambil berita." });
@@ -22,6 +25,9 @@ const getBeritaById = async (req, res) => {
             return res.status(404).json({ message: "Berita tidak ditemukan." });
         }
         return res.status(200).json(berita);
+
+
+
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: "Gagal mengambil berita." });
@@ -41,6 +47,8 @@ const createBerita = async (req, res) => {
             tags: req.body.tags
         });
         return res.status(201).json(berita);
+
+
     } catch (error) {
         if (error.name === "ValidationError") {
             return res.status(400).json({ message: error.message });
@@ -81,6 +89,9 @@ const updateBerita = async (req, res) => {
             return res.status(404).json({ message: "Berita tidak ditemukan." });
         }
         return res.status(200).json(berita);
+
+
+
     } catch (error) {
         if (error.name === "ValidationError") {
             return res.status(400).json({ message: error.message });
@@ -101,6 +112,9 @@ const deleteBerita = async (req, res) => {
             return res.status(404).json({ message: "Berita tidak ditemukan." });
         }
         return res.status(200).json({ message: "Berita berhasil dihapus." });
+
+
+        
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: "Gagal menghapus berita." });
